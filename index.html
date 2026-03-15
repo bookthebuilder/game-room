@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Game Room</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0a0f;
+      --surface:   #12121a;
+      --surface-2: #1a1a26;
+      --border:    #2a2a3e;
+      --accent:    #6c63ff;
+      --accent-2:  #a78bfa;
+      --text:      #e8e8f0;
+      --text-muted:#8888aa;
+      --board-clr: #4ade80;
+      --card-clr:  #60a5fa;
+      --radius:    12px;
+      --transition: 220ms ease;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      padding: 4rem 1.5rem 3rem;
+      position: relative;
+    }
+
+    header::after {
+      content: "";
+      display: block;
+      width: 320px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 2.5rem auto 0;
+    }
+
+    .header-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(108, 99, 255, 0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 30%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+    }
+
+    .tagline {
+      margin-top: 0.75rem;
+      color: var(--text-muted);
+      font-size: clamp(0.9rem, 2vw, 1.05rem);
+      max-width: 520px;
+      margin-inline: auto;
+      margin-top: 0.75rem;
+    }
+
+    /* ── Main grid ── */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1100px;
+      margin-inline: auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 560px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 900px) {
+      .grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* ── Game card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(108, 99, 255, 0.08) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity var(--transition);
+      pointer-events: none;
+    }
+
+    .card:hover {
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: 0 8px 32px rgba(108, 99, 255, 0.18), 0 2px 8px rgba(0,0,0,0.4);
+      border-color: rgba(108, 99, 255, 0.45);
+    }
+
+    .card:hover::before { opacity: 1; }
+
+    /* badges row */
+    .badges {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      line-height: 1.4;
+    }
+
+    .badge-board {
+      background: rgba(74, 222, 128, 0.12);
+      color: var(--board-clr);
+      border: 1px solid rgba(74, 222, 128, 0.25);
+    }
+
+    .badge-card {
+      background: rgba(96, 165, 250, 0.12);
+      color: var(--card-clr);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+    }
+
+    .badge-players {
+      background: rgba(167, 139, 250, 0.12);
+      color: var(--accent-2);
+      border: 1px solid rgba(167, 139, 250, 0.25);
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .card-desc {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    /* Play button */
+    .play-btn {
+      display: inline-block;
+      margin-top: 0.25rem;
+      padding: 0.6rem 1.25rem;
+      background: linear-gradient(135deg, var(--accent) 0%, #8b5cf6 100%);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-align: center;
+      transition: filter var(--transition), box-shadow var(--transition);
+      box-shadow: 0 2px 12px rgba(108, 99, 255, 0.3);
+    }
+
+    .play-btn:hover {
+      filter: brightness(1.15);
+      box-shadow: 0 4px 20px rgba(108, 99, 255, 0.5);
+    }
+
+    .play-btn:active { filter: brightness(0.92); }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-glow" aria-hidden="true"></div>
+    <h1>The Game Room</h1>
+    <p class="tagline">Play classic board &amp; card games with friends &mdash; right in your browser.</p>
+  </header>
+
+  <main>
+    <div class="grid">
+
+      <div class="card">
+        <div class="badges">
+          <span class="badge badge-board">Board Game</span>
+          <span class="badge badge-players">2 Players</span>
+        </div>
+        <div class="card-title">Mancala</div>
+        <div class="card-desc">Ancient strategy game. Capture more stones than your opponent.</div>
+        <a class="play-btn" href="https://mancala.bookthebuilder.partykit.dev" target="_blank" rel="noopener noreferrer">Play Now</a>
+      </div>
+
+      <div class="card">
+        <div class="badges">
+          <span class="badge badge-board">Board Game</span>
+          <span class="badge badge-players">2 Players</span>
+        </div>
+        <div class="card-title">Royal Game of Ur</div>
+        <div class="card-desc">The oldest known board game. Race your pieces across the board.</div>
+        <a class="play-btn" href="https://royal-game-of-ur.bookthebuilder.partykit.dev" target="_blank" rel="noopener noreferrer">Play Now</a>
+      </div>
+
+      <div class="card">
+        <div class="badges">
+          <span class="badge badge-card">Card Game</span>
+          <span class="badge badge-players">4 Players (2v2)</span>
+        </div>
+        <div class="card-title">Spades</div>
+        <div class="card-desc">Classic trick-taking partnership card game. Bid and take tricks.</div>
+        <a class="play-btn" href="https://spades.bookthebuilder.partykit.dev" target="_blank" rel="noopener noreferrer">Play Now</a>
+      </div>
+
+      <div class="card">
+        <div class="badges">
+          <span class="badge badge-card">Card Game</span>
+          <span class="badge badge-players">2-4 Players</span>
+        </div>
+        <div class="card-title">Tien Len</div>
+        <div class="card-desc">Vietnamese climbing card game. Be the first to shed all your cards.</div>
+        <a class="play-btn" href="https://tien-len.bookthebuilder.partykit.dev" target="_blank" rel="noopener noreferrer">Play Now</a>
+      </div>
+
+      <div class="card">
+        <div class="badges">
+          <span class="badge badge-card">Card Game</span>
+          <span class="badge badge-players">4 Players (2v2)</span>
+        </div>
+        <div class="card-title">Pinochle</div>
+        <div class="card-desc">Classic melding and trick-taking game with a 48-card deck.</div>
+        <a class="play-btn" href="https://pinochle.bookthebuilder.partykit.dev" target="_blank" rel="noopener noreferrer">Play Now</a>
+      </div>
+
+      <div class="card">
+        <div class="badges">
+          <span class="badge badge-card">Card Game</span>
+          <span class="badge badge-players">2-4 Players</span>
+        </div>
+        <div class="card-title">Pitty Pat</div>
+        <div class="card-desc">Fast-paced matching card game. Match the upcard to shed your hand.</div>
+        <a class="play-btn" href="https://pitty-pat.bookthebuilder.partykit.dev" target="_blank" rel="noopener noreferrer">Play Now</a>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>Built for fun. Free forever.</p>
+  </footer>
+
+</body>
+</html>
